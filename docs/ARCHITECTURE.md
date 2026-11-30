@@ -169,6 +169,7 @@ La estimación y el pedido ejecutan la misma lógica.
 - Las variantes WebP de 480, 960 y 1600 px se generan desde `?w=<ancho>` y se cachean en la misma carpeta con sufijo `-<ancho>.webp`.
 - Con Cloudinary configurado, las imágenes se replican en la nube y `/uploads/media/...` redirige a `res.cloudinary.com`; la copia local queda como respaldo.
 - `storage/logos`: archivos privados de pedidos.
+- En Vercel, `storage/logos` se reemplaza por un Blob store privado y las imágenes por Cloudinary; el filesystem solo se usa en `/tmp`.
 - Las imágenes públicas sin referencias pueden eliminarse desde el panel o con `npm run media:cleanup -- --apply`; al borrar un original se eliminan sus variantes.
 - Multer en memoria.
 - Validación por firma binaria.

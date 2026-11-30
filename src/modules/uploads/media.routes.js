@@ -15,10 +15,15 @@ export function createMediaDeliveryRouter({ storagePaths, cloudinary = null }) {
     if (cloudinary?.enabled) {
       try {
         const entry = await cloudinary.getEntry(fileName);
+        const target = entry
+          ? cloudinary.buildUrl(entry, { width })
+          : process.env.VERCEL
+            ? cloudinary.buildUrlForFileName(fileName, { width })
+            : '';
 
-        if (entry) {
+        if (target) {
           response.set('Cache-Control', 'public, max-age=31536000, immutable');
-          response.redirect(301, cloudinary.buildUrl(entry, { width }));
+          response.redirect(301, target);
           return;
         }
       } catch {

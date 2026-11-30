@@ -207,11 +207,11 @@ Registra un pedido. Límite: 20 solicitudes por hora por IP. Formato `multipart/
 
 Campos:
 
-| Campo       | Tipo | Obligatorio | Límite                                       |
-| ----------- | ---- | ----------- | -------------------------------------------- |
-| `payload`   | JSON | Sí          | Mismo contrato del estimate + cliente; 20 KB |
-| `logo`      | file | No          | PNG/JPG/WEBP/SVG/PDF, hasta 10 MB            |
-| `reference` | file | No          | PNG/JPG/WEBP/SVG/PDF, hasta 10 MB            |
+| Campo       | Tipo | Obligatorio | Límite                                             |
+| ----------- | ---- | ----------- | -------------------------------------------------- |
+| `payload`   | JSON | Sí          | Mismo contrato del estimate + cliente; 20 KB       |
+| `logo`      | file | No          | PNG/JPG/WEBP/SVG/PDF, hasta 10 MB (2 MB en Vercel) |
+| `reference` | file | No          | PNG/JPG/WEBP/SVG/PDF, hasta 10 MB (2 MB en Vercel) |
 
 El JSON de `payload` agrega:
 
@@ -505,7 +505,7 @@ Elimina definitivamente el pedido y sus archivos. Responde `204`.
 
 ### GET /api/admin/quotes/:id/files/:kind
 
-Descarga un archivo privado. `kind` es `logo` o `reference`. Responde con `Content-Disposition: attachment` y `Cache-Control: private, no-store`. Con `?inline=1` sirve imágenes (PNG/JPG/WEBP/SVG) con `Content-Disposition: inline` para vistas previas autenticadas. Códigos: `QUOTE_NOT_FOUND`, `FILE_NOT_FOUND`.
+Descarga un archivo privado. `kind` es `logo` o `reference`. Responde con `Content-Disposition: attachment` y `Cache-Control: private, no-store`. Con `?inline=1` sirve imágenes (PNG/JPG/WEBP/SVG) con `Content-Disposition: inline` para vistas previas autenticadas. En Vercel el archivo se transmite desde Vercel Blob privado; el contrato es el mismo. Códigos: `QUOTE_NOT_FOUND`, `FILE_NOT_FOUND`.
 
 ## Configuración
 
@@ -540,7 +540,7 @@ La misma configuración SMTP se usa para avisar al administrador de pedidos nuev
 
 ### POST /api/admin/uploads/media
 
-`multipart/form-data` con campo `file`. Acepta PNG, JPG o WEBP de hasta 8 MB. Responde `201`:
+`multipart/form-data` con campo `file`. Acepta PNG, JPG o WEBP de hasta 8 MB (4 MB en Vercel). Responde `201`:
 
 ```json
 {
@@ -564,7 +564,7 @@ Si `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` está
 
 ### GET /api/admin/uploads/media
 
-Lista la biblioteca de imágenes. Acepta `page`, `limit` (máximo 100) y `search` por nombre. Cada ítem incluye `url`, `width`, `height`, `sizeBytes`, `mimeType`, `createdAt`, `inUse` y `variants`.
+Lista la biblioteca de imágenes. Acepta `page`, `limit` (máximo 100) y `search` por nombre. Cada ítem incluye `url`, `width`, `height`, `sizeBytes`, `mimeType`, `createdAt`, `inUse` y `variants`. En Vercel la lista se obtiene desde Cloudinary.
 
 ### Variantes responsive
 

@@ -198,7 +198,7 @@ La estimación y la creación del pedido deben ejecutar la misma lógica.
 - `storage/media`: imágenes públicas, servidas en `/uploads/media`.
 - Las variantes WebP de 480, 960 y 1600 px se generan desde `?w=<ancho>` y se cachean con sufijo `-<ancho>.webp`.
 - Con Cloudinary configurado, `storage/media` se replica en la nube y se sirve por redirect; el original local queda como respaldo.
-- `storage/logos`: archivos privados de pedidos.
+- `storage/logos`: archivos privados de pedidos. En Vercel se guardan en un Blob store privado.
 - Multer en memoria; validar por firma binaria, no solo por MIME declarado.
 - Nombres UUID y extensión segura.
 - SVG: máximo 2 MB y filtrado contra scripts, eventos y referencias externas.
@@ -216,6 +216,8 @@ NODE_ENV=development
 PORT=5050
 MONGODB_URI=mongodb://127.0.0.1:27017/zona_lab_dev
 REDIS_URL=
+STORAGE_ROOT=
+BLOB_READ_WRITE_TOKEN=
 CORS_ORIGINS=http://localhost:8080
 LOG_LEVEL=info
 WHATSAPP_NUMBER=5491112345678

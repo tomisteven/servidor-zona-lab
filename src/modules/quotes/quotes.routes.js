@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { Readable } from 'node:stream';
 
+import { deferTask } from '../../shared/background.js';
 import { createRateLimiter } from '../../shared/http/rate-limit.js';
 import { parseJsonField, validate } from '../../shared/http/validation.js';
 import {
@@ -51,7 +53,7 @@ export function createQuotesPublicRouter({
     });
 
     response.status(201).json(result);
-    void notifier?.notifyQuote({ quote: result, input });
+    deferTask(notifier?.notifyQuote({ quote: result, input }));
   });
 
   return router;
@@ -97,7 +99,7 @@ export function createQuotesAdminRouter({ quoteService, notifier }) {
     response.status(200).json({ quote: result.quote });
 
     if (result.statusChanged) {
-      void notifier?.notifyStatusChange({ quote: result.quote });
+      deferTask(notifier?.notifyStatusChange({ quote: result.quote }));
     }
   });
 
@@ -124,12 +126,22 @@ export function createQuotesAdminRouter({ quoteService, notifier }) {
 
     response.set('Cache-Control', 'private, no-store');
 
+    const disposition = `${inline ? 'inline' : 'attachment'}; filename="${file.downloadName.replace(/["\r\n]/g, '')}"`;
+
+    if (file.stream) {
+      response.type(file.mimeType);
+      response.set('Content-Disposition', disposition);
+
+      const stream = Readable.fromWeb(file.stream);
+
+      stream.on('error', handleFileError);
+      stream.pipe(response);
+      return;
+    }
+
     if (inline) {
       response.type(file.mimeType);
-      response.set(
-        'Content-Disposition',
-        `inline; filename="${file.downloadName.replace(/["\r\n]/g, '')}"`,
-      );
+      response.set('Content-Disposition', disposition);
       response.sendFile(file.filePath, handleFileError);
       return;
     }

@@ -15,6 +15,7 @@ NODE_ENV=development
 PORT=5050
 MONGODB_URI=mongodb://127.0.0.1:27017/zona_lab_dev
 REDIS_URL=
+STORAGE_ROOT=
 CORS_ORIGINS=http://localhost:8080
 LOG_LEVEL=info
 WHATSAPP_NUMBER=5491112345678
@@ -33,24 +34,26 @@ CLOUDINARY_FOLDER=zona-lab/media
 
 ## Referencia
 
-| Variable                | Obligatoria | Valores admitidos                                            | Default                 | Propósito                               |
-| ----------------------- | ----------- | ------------------------------------------------------------ | ----------------------- | --------------------------------------- |
-| `NODE_ENV`              | No          | `development`, `test`, `production`                          | `development`           | Entorno de ejecución.                   |
-| `PORT`                  | No          | Entero entre 1 y 65535                                       | `5050`                  | Puerto HTTP.                            |
-| `MONGODB_URI`           | Sí          | URI `mongodb://` o `mongodb+srv://`                          | —                       | Conexión a MongoDB.                     |
-| `REDIS_URL`             | No          | URL `redis://` o `rediss://`                                 | —                       | Rate limit compartido entre instancias. |
-| `CORS_ORIGINS`          | No          | Lista separada por comas, sin comodines                      | `http://localhost:8080` | Orígenes permitidos del frontend.       |
-| `LOG_LEVEL`             | No          | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent` | `info`                  | Nivel de Pino.                          |
-| `WHATSAPP_NUMBER`       | Sí          | 10 a 15 dígitos; admite `+`, espacios, paréntesis y guiones  | —                       | Número por defecto para pedidos.        |
-| `COOKIE_SAME_SITE`      | No          | `lax`, `strict`, `none`                                      | `lax`                   | SameSite de cookies del panel.          |
-| `TRUST_PROXY`           | No          | `true`, `false`                                              | `false`                 | Confía en proxy HTTPS de la plataforma. |
-| `ADMIN_EMAIL`           | Condicional | Correo válido, máximo 254 caracteres                         | —                       | Usuario del panel.                      |
-| `ADMIN_PASSWORD_HASH`   | Condicional | Hash `scrypt$...` generado por el proyecto                   | —                       | Credencial; nunca texto plano.          |
-| `SESSION_SECRET`        | Condicional | Mínimo 32 caracteres                                         | —                       | Firma HMAC de la sesión.                |
-| `CLOUDINARY_CLOUD_NAME` | No          | Nombre del cloud de Cloudinary                               | —                       | Almacenamiento de imágenes en la nube.  |
-| `CLOUDINARY_API_KEY`    | No          | API key de Cloudinary                                        | —                       | Autenticación de subida/borrado.        |
-| `CLOUDINARY_API_SECRET` | No          | API secret de Cloudinary                                     | —                       | Firma de solicitudes a Cloudinary.      |
-| `CLOUDINARY_FOLDER`     | No          | Letras, números, `-`, `_` y `/`                              | `zona-lab/media`        | Carpeta destino de las imágenes.        |
+| Variable                | Obligatoria | Valores admitidos                                            | Default                 | Propósito                                      |
+| ----------------------- | ----------- | ------------------------------------------------------------ | ----------------------- | ---------------------------------------------- |
+| `NODE_ENV`              | No          | `development`, `test`, `production`                          | `development`           | Entorno de ejecución.                          |
+| `PORT`                  | No          | Entero entre 1 y 65535                                       | `5050`                  | Puerto HTTP.                                   |
+| `MONGODB_URI`           | Sí          | URI `mongodb://` o `mongodb+srv://`                          | —                       | Conexión a MongoDB.                            |
+| `REDIS_URL`             | No          | URL `redis://` o `rediss://`                                 | —                       | Rate limit compartido entre instancias.        |
+| `STORAGE_ROOT`          | No          | Ruta absoluta                                                | `./storage`             | Ubicación de `storage/` (volumen persistente). |
+| `BLOB_READ_WRITE_TOKEN` | No          | Token de Vercel Blob                                         | —                       | Adjuntos privados fuera de Vercel.             |
+| `CORS_ORIGINS`          | No          | Lista separada por comas, sin comodines                      | `http://localhost:8080` | Orígenes permitidos del frontend.              |
+| `LOG_LEVEL`             | No          | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent` | `info`                  | Nivel de Pino.                                 |
+| `WHATSAPP_NUMBER`       | Sí          | 10 a 15 dígitos; admite `+`, espacios, paréntesis y guiones  | —                       | Número por defecto para pedidos.               |
+| `COOKIE_SAME_SITE`      | No          | `lax`, `strict`, `none`                                      | `lax`                   | SameSite de cookies del panel.                 |
+| `TRUST_PROXY`           | No          | `true`, `false`                                              | `false`                 | Confía en proxy HTTPS de la plataforma.        |
+| `ADMIN_EMAIL`           | Condicional | Correo válido, máximo 254 caracteres                         | —                       | Usuario del panel.                             |
+| `ADMIN_PASSWORD_HASH`   | Condicional | Hash `scrypt$...` generado por el proyecto                   | —                       | Credencial; nunca texto plano.                 |
+| `SESSION_SECRET`        | Condicional | Mínimo 32 caracteres                                         | —                       | Firma HMAC de la sesión.                       |
+| `CLOUDINARY_CLOUD_NAME` | No          | Nombre del cloud de Cloudinary                               | —                       | Almacenamiento de imágenes en la nube.         |
+| `CLOUDINARY_API_KEY`    | No          | API key de Cloudinary                                        | —                       | Autenticación de subida/borrado.               |
+| `CLOUDINARY_API_SECRET` | No          | API secret de Cloudinary                                     | —                       | Firma de solicitudes a Cloudinary.             |
+| `CLOUDINARY_FOLDER`     | No          | Letras, números, `-`, `_` y `/`                              | `zona-lab/media`        | Carpeta destino de las imágenes.               |
 
 ## Notificaciones por email
 
@@ -101,6 +104,13 @@ openssl rand -base64 48
 - Si Redis no responde, el backend sigue funcionando con el contador local en memoria.
 - No se usa Redis para sesiones: la sesión admin es stateless y firmada con HMAC.
 
+## Vercel Blob
+
+- En Vercel, conectá un **Blob store privado** al proyecto. El SDK usa OIDC y `BLOB_STORE_ID` automáticamente.
+- Fuera de Vercel, definí `BLOB_READ_WRITE_TOKEN` si querés probar la persistencia de adjuntos.
+- Con `VERCEL` y sin Blob store, los pedidos con archivos responden `QUOTE_STORAGE_NOT_CONFIGURED`.
+- Los adjuntos se guardan en `zona-lab/quotes/` y solo se sirven por la ruta autenticada del panel.
+
 ## Cloudinary
 
 - Las tres credenciales (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) se configuran juntas o no se configura ninguna.
@@ -126,6 +136,7 @@ npm run media:migrate-cloudinary -- --apply
 - `storage/media`: imágenes públicas.
 - `storage/logos`: archivos privados.
 - Montar volumen persistente en producción.
+- Definir `STORAGE_ROOT` con la ruta absoluta del volumen.
 - Respaldar junto con MongoDB.
 
 ## Producción

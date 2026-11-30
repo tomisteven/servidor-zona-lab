@@ -120,6 +120,42 @@ export async function listMediaFiles({ directory, page = 1, limit = 24, search =
   };
 }
 
+export async function listCloudinaryMediaFiles({ cloudinary, page = 1, limit = 24, search = '' }) {
+  const resources = await cloudinary.listResources();
+  const term = String(search ?? '')
+    .trim()
+    .toLowerCase();
+  const references = await findReferencedMedia();
+  const files = resources
+    .map((resource) => {
+      const fileName = `${resource.public_id.split('/').pop()}.${resource.format}`;
+
+      return {
+        fileName,
+        sizeBytes: resource.bytes ?? 0,
+        createdAt: resource.created_at ?? new Date().toISOString(),
+        width: resource.width ?? null,
+        height: resource.height ?? null,
+        url: buildMediaUrl(fileName),
+        mimeType: getMediaMimeType(fileName),
+        inUse: references.has(buildMediaUrl(fileName)),
+        variants: MEDIA_VARIANT_WIDTHS.map((width) => ({
+          width,
+          url: `${buildMediaUrl(fileName)}?w=${width}`,
+        })),
+      };
+    })
+    .filter((file) => !term || file.fileName.toLowerCase().includes(term))
+    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const total = files.length;
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+  return {
+    items: files.slice((page - 1) * limit, page * limit),
+    pagination: { page, limit, total, totalPages },
+  };
+}
+
 export async function deleteMediaFile({ directory, fileName, cloudinary = null }) {
   if (!isMediaFileName(fileName)) {
     throw new AppError({
@@ -130,10 +166,17 @@ export async function deleteMediaFile({ directory, fileName, cloudinary = null }
   }
 
   const filePath = resolveStoredFilePath(directory, fileName);
+  let localExists = true;
 
   try {
     await access(filePath, fileConstants.R_OK);
   } catch {
+    localExists = false;
+  }
+
+  const cloudEntry = cloudinary?.enabled ? await cloudinary.getEntry(fileName) : null;
+
+  if (!localExists && !cloudEntry) {
     throw new AppError({
       message: 'El archivo ya no está disponible.',
       statusCode: 404,
@@ -155,12 +198,14 @@ export async function deleteMediaFile({ directory, fileName, cloudinary = null }
     });
   }
 
-  await Promise.all([
-    removeStoredFile(directory, fileName),
-    ...getMediaVariantNames(fileName).map((variantName) =>
-      removeStoredFile(directory, variantName),
-    ),
-  ]);
+  if (localExists) {
+    await Promise.all([
+      removeStoredFile(directory, fileName),
+      ...getMediaVariantNames(fileName).map((variantName) =>
+        removeStoredFile(directory, variantName),
+      ),
+    ]);
+  }
 
   if (cloudinary?.enabled) {
     await cloudinary.destroyFile({ fileName }).catch(() => {});

@@ -130,13 +130,7 @@ async function optimizeRasterImage(buffer, mimeType) {
   }
 }
 
-export async function saveUploadedFile({
-  file,
-  directory,
-  allowedMimeTypes,
-  publicPathPrefix = null,
-  optimizeRaster = false,
-}) {
+export function validateUploadedFile({ file, allowedMimeTypes }) {
   if (!file?.buffer || typeof file.originalname !== 'string') {
     throw new AppError({
       message: 'No se recibió un archivo válido.',
@@ -171,6 +165,17 @@ export async function saveUploadedFile({
     });
   }
 
+  return detected;
+}
+
+export async function saveUploadedFile({
+  file,
+  directory,
+  allowedMimeTypes,
+  publicPathPrefix = null,
+  optimizeRaster = false,
+}) {
+  const detected = validateUploadedFile({ file, allowedMimeTypes });
   const optimizedBuffer = optimizeRaster
     ? await optimizeRasterImage(file.buffer, detected.mimeType)
     : null;
@@ -184,6 +189,7 @@ export async function saveUploadedFile({
 
   return {
     storageKey,
+    provider: 'local',
     originalName: sanitizeOriginalName(file.originalname),
     mimeType: detected.mimeType,
     sizeBytes: outputBuffer.length,

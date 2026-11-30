@@ -1,6 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { constants as fileConstants } from 'node:fs';
-import { access } from 'node:fs/promises';
 import path from 'node:path';
 
 import { isValidObjectId } from 'mongoose';
@@ -8,12 +6,8 @@ import { isValidObjectId } from 'mongoose';
 import { AppError } from '../../shared/errors/app-error.js';
 import { getActiveProductForQuote } from '../catalog/catalog.service.js';
 import { resolveWhatsappNumber } from '../settings/site-settings.service.js';
-import {
-  QUOTE_MIME_TYPES,
-  removeStoredFile,
-  resolveStoredFilePath,
-  saveUploadedFile,
-} from '../uploads/file-validation.js';
+import { QUOTE_MIME_TYPES } from '../uploads/file-validation.js';
+import { deleteQuoteFile, openQuoteFile, saveQuoteFile } from '../uploads/quote-storage.js';
 import { buildCsv } from '../../shared/csv.js';
 import { calculateQuotePricing, resolveSelections } from './pricing.js';
 import { QuoteRequest } from './quote-request.model.js';
@@ -47,6 +41,7 @@ function toFileRecord(file) {
 
   return {
     storageKey: file.storageKey,
+    provider: file.provider ?? 'local',
     originalName: file.originalName,
     mimeType: file.mimeType,
     sizeBytes: file.sizeBytes,
@@ -173,7 +168,7 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
 
     try {
       if (logoFile) {
-        logo = await saveUploadedFile({
+        logo = await saveQuoteFile({
           file: logoFile,
           directory: storagePaths.logos,
           allowedMimeTypes: QUOTE_MIME_TYPES,
@@ -182,7 +177,7 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
       }
 
       if (referenceFile) {
-        reference = await saveUploadedFile({
+        reference = await saveQuoteFile({
           file: referenceFile,
           directory: storagePaths.logos,
           allowedMimeTypes: QUOTE_MIME_TYPES,
@@ -244,7 +239,7 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
     } catch (error) {
       await Promise.all(
         savedFiles.map((file) =>
-          removeStoredFile(storagePaths.logos, file.storageKey).catch(() => {}),
+          deleteQuoteFile({ file, directory: storagePaths.logos }).catch(() => {}),
         ),
       );
       throw error;
@@ -335,9 +330,9 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
     }
 
     await Promise.all(
-      [quote.logo?.storageKey, quote.reference?.storageKey]
+      [quote.logo, quote.reference]
         .filter(Boolean)
-        .map((storageKey) => removeStoredFile(storagePaths.logos, storageKey).catch(() => {})),
+        .map((file) => deleteQuoteFile({ file, directory: storagePaths.logos }).catch(() => {})),
     );
 
     await QuoteRequest.deleteOne({ _id: id });
@@ -357,9 +352,9 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
     }
 
     await Promise.all(
-      [quote.logo?.storageKey, quote.reference?.storageKey]
+      [quote.logo, quote.reference]
         .filter(Boolean)
-        .map((storageKey) => removeStoredFile(storagePaths.logos, storageKey).catch(() => {})),
+        .map((file) => deleteQuoteFile({ file, directory: storagePaths.logos }).catch(() => {})),
     );
 
     const updated = await QuoteRequest.findOneAndUpdate(
@@ -471,22 +466,12 @@ export function createQuoteService({ storagePaths, defaultWhatsappNumber }) {
       });
     }
 
-    const filePath = resolveStoredFilePath(storagePaths.logos, file.storageKey);
-
-    try {
-      await access(filePath, fileConstants.R_OK);
-    } catch {
-      throw new AppError({
-        message: 'El archivo ya no está disponible.',
-        statusCode: 404,
-        code: 'FILE_NOT_FOUND',
-      });
-    }
-
+    const opened = await openQuoteFile({ file, directory: storagePaths.logos });
     const safeOriginalName = path.basename(file.originalName).replace(/["\r\n]/g, '');
 
     return {
-      filePath,
+      ...opened,
+      provider: file.provider ?? 'local',
       mimeType: file.mimeType,
       downloadName: `${quote.code}-${kind}-${safeOriginalName}`,
     };

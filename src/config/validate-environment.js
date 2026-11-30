@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 const DEFAULT_PORT = 5050;
 const DEFAULT_CORS_ORIGINS = ['http://localhost:8080'];
 const DEFAULT_LOG_LEVEL = 'info';
@@ -66,6 +68,22 @@ function parseRedisUrl(rawValue, errors) {
 
   if (!REDIS_URL_PATTERN.test(value)) {
     errors.push('REDIS_URL debe usar el esquema redis:// o rediss://.');
+
+    return null;
+  }
+
+  return value;
+}
+
+function parseStorageRoot(rawValue, errors) {
+  const value = String(rawValue ?? '').trim();
+
+  if (!value) {
+    return null;
+  }
+
+  if (!path.isAbsolute(value)) {
+    errors.push('STORAGE_ROOT debe ser una ruta absoluta.');
 
     return null;
   }
@@ -305,6 +323,7 @@ export function validateEnvironment(source = {}) {
     port: parsePort(source.PORT, errors),
     mongodbUri: parseMongodbUri(source.MONGODB_URI, errors),
     redisUrl: parseRedisUrl(source.REDIS_URL, errors),
+    storageRoot: parseStorageRoot(source.STORAGE_ROOT, errors),
     corsOrigins: parseCorsOrigins(source.CORS_ORIGINS, errors),
     cookieSameSite: parseCookieSameSite(source.COOKIE_SAME_SITE, errors),
     trustProxy: parseTrustProxy(source.TRUST_PROXY, errors),

@@ -3,6 +3,11 @@ import mongoose from 'mongoose';
 const fileSchema = new mongoose.Schema(
   {
     storageKey: { type: String, required: true },
+    provider: {
+      type: String,
+      enum: ['local', 'vercel-blob'],
+      default: 'local',
+    },
     originalName: { type: String, required: true, maxlength: 180 },
     mimeType: { type: String, required: true, maxlength: 120 },
     sizeBytes: { type: Number, required: true, min: 0 },

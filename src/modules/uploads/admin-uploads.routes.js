@@ -7,7 +7,12 @@ import { AppError } from '../../shared/errors/app-error.js';
 import { validate } from '../../shared/http/validation.js';
 import { MEDIA_MIME_TYPES, saveUploadedFile } from './file-validation.js';
 import { buildMediaUrl, MEDIA_VARIANT_WIDTHS } from './media-files.js';
-import { deleteMediaFile, generateMediaVariants, listMediaFiles } from './media.service.js';
+import {
+  deleteMediaFile,
+  generateMediaVariants,
+  listCloudinaryMediaFiles,
+  listMediaFiles,
+} from './media.service.js';
 
 const mediaQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(100000).default(1),
@@ -20,7 +25,10 @@ export function createAdminUploadsRouter({ upload, storagePaths, cloudinary = nu
 
   router.get('/media', async (request, response) => {
     const query = validate(mediaQuerySchema, request.query);
-    const result = await listMediaFiles({ directory: storagePaths.media, ...query });
+    const result =
+      process.env.VERCEL && cloudinary?.enabled
+        ? await listCloudinaryMediaFiles({ cloudinary, ...query })
+        : await listMediaFiles({ directory: storagePaths.media, ...query });
 
     response.status(200).json(result);
   });
@@ -43,6 +51,15 @@ export function createAdminUploadsRouter({ upload, storagePaths, cloudinary = nu
     });
     let cloudStored = false;
 
+    if (process.env.VERCEL && !cloudinary?.enabled) {
+      throw new AppError({
+        message:
+          'El almacenamiento de imágenes no está configurado. Configurá Cloudinary para usar Vercel.',
+        statusCode: 503,
+        code: 'MEDIA_STORAGE_NOT_CONFIGURED',
+      });
+    }
+
     if (cloudinary?.enabled) {
       try {
         const buffer = await readFile(path.join(storagePaths.media, file.storageKey));
@@ -55,6 +72,14 @@ export function createAdminUploadsRouter({ upload, storagePaths, cloudinary = nu
         cloudStored = true;
       } catch (error) {
         request.log?.warn?.({ err: error }, 'cloudinary_upload_failed');
+
+        if (process.env.VERCEL) {
+          throw new AppError({
+            message: 'No se pudo guardar la imagen en Cloudinary. Intentá de nuevo.',
+            statusCode: 502,
+            code: 'MEDIA_STORAGE_ERROR',
+          });
+        }
       }
     }
 

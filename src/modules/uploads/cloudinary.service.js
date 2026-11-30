@@ -59,7 +59,13 @@ export function createCloudinaryService({
       async ensureManifest() {
         return 0;
       },
+      async listResources() {
+        return [];
+      },
       buildUrl() {
+        return '';
+      },
+      buildUrlForFileName() {
         return '';
       },
     };
@@ -96,6 +102,14 @@ export function createCloudinaryService({
 
   function publicIdFor(fileName) {
     return `${folder}/${fileName.replace(/\.[^.]+$/, '')}`;
+  }
+
+  function buildUrlForFileName(fileName, { width = null } = {}) {
+    return buildCloudinaryUrl({
+      cloudName,
+      publicId: publicIdFor(fileName),
+      width,
+    });
   }
 
   async function uploadFile({ fileName, buffer, mimeType }) {
@@ -143,11 +157,10 @@ export function createCloudinaryService({
 
   async function destroyFile({ fileName }) {
     const files = await loadManifest();
-    const entry = files[fileName];
-
-    if (!entry) {
-      return false;
-    }
+    const entry = files[fileName] ?? {
+      publicId: publicIdFor(fileName),
+      version: null,
+    };
 
     const timestamp = toTimestamp();
     const params = {
@@ -203,9 +216,9 @@ export function createCloudinaryService({
     return true;
   }
 
-  async function syncManifest() {
+  async function listResources() {
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
-    const files = {};
+    const resources = [];
     let cursor = null;
 
     do {
@@ -228,18 +241,26 @@ export function createCloudinaryService({
 
       const body = await response.json();
 
-      for (const resource of body.resources ?? []) {
-        const fileName = `${resource.public_id.split('/').pop()}.${resource.format}`;
-
-        files[fileName] = {
-          publicId: resource.public_id,
-          version: resource.version ?? null,
-          uploadedAt: resource.created_at ?? new Date().toISOString(),
-        };
-      }
-
+      resources.push(...(body.resources ?? []));
       cursor = body.next_cursor ?? null;
     } while (cursor);
+
+    return resources;
+  }
+
+  async function syncManifest() {
+    const resources = await listResources();
+    const files = {};
+
+    for (const resource of resources) {
+      const fileName = `${resource.public_id.split('/').pop()}.${resource.format}`;
+
+      files[fileName] = {
+        publicId: resource.public_id,
+        version: resource.version ?? null,
+        uploadedAt: resource.created_at ?? new Date().toISOString(),
+      };
+    }
 
     await saveManifest(files);
 
@@ -279,6 +300,8 @@ export function createCloudinaryService({
     verifyCredentials,
     syncManifest,
     ensureManifest,
+    listResources,
     buildUrl,
+    buildUrlForFileName,
   };
 }

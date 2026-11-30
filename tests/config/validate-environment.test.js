@@ -23,6 +23,7 @@ test('aplica valores por defecto seguros para desarrollo', () => {
   assert.equal(environment.cloudinaryEnabled, false);
   assert.equal(environment.cloudinaryFolder, 'zona-lab/media');
   assert.equal(environment.redisUrl, null);
+  assert.equal(environment.storageRoot, null);
   assert.deepEqual(environment.corsOrigins, ['http://localhost:8080']);
 });
 
@@ -166,5 +167,22 @@ test('acepta una URL de Redis válida y rechaza esquemas inválidos', () => {
         REDIS_URL: 'https://redis.example.com',
       }),
     /redis:\/\/ o rediss:\/\//,
+  );
+});
+
+test('acepta STORAGE_ROOT absoluto y rechaza rutas relativas', () => {
+  const environment = validateEnvironment({
+    ...MINIMUM_ENVIRONMENT,
+    STORAGE_ROOT: '/var/data/zona-lab',
+  });
+
+  assert.equal(environment.storageRoot, '/var/data/zona-lab');
+  assert.throws(
+    () =>
+      validateEnvironment({
+        ...MINIMUM_ENVIRONMENT,
+        STORAGE_ROOT: 'storage',
+      }),
+    /ruta absoluta/,
   );
 });
