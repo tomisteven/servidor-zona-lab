@@ -42,6 +42,11 @@ async function getApp() {
 }
 
 export default async function handler(request, response) {
+  // Vercel reescribe /uploads/* a /api/files/*; Express espera la ruta original.
+  if (typeof request.url === 'string' && request.url.startsWith('/api/files/')) {
+    request.url = request.url.replace(/^\/api\/files/, '/uploads');
+  }
+
   try {
     await ensureDatabase();
 
