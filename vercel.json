@@ -1,9 +1,4 @@
 {
-  "installCommand": "npm ci --omit=dev",
-  "functions": {
-    "server.js": {
-      "maxDuration": 30,
-      "includeFiles": "node_modules/@img/**"
-    }
-  }
+  "framework": "express",
+  "installCommand": "npm ci --omit=dev"
 }
