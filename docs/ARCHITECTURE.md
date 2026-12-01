@@ -46,6 +46,7 @@ src/
 | --------------- | ----------------------------------------------------------------------------- |
 | `health`        | Estado del proceso y de MongoDB.                                              |
 | `catalog`       | Productos, categorías, tramos, opciones, serialización y CRUD administrativo. |
+| `gallery`       | Galería pública de imágenes subidas desde el panel.                           |
 | `settings`      | Portada y WhatsApp; configuración pública y administrativa.                   |
 | `quotes`        | Estimación, selecciones, pricing, pedidos, seguimiento, archivos y WhatsApp.  |
 | `auth`          | Login, cookies, expiración, autorización y CSRF.                              |

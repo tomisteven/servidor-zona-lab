@@ -11,6 +11,7 @@ import { createCatalogAdminRouter } from './modules/catalog/catalog-admin.routes
 import { createCatalogPublicRouter } from './modules/catalog/catalog.routes.js';
 import { createContactRouter } from './modules/contact/contact.routes.js';
 import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { createGalleryRouter } from './modules/gallery/gallery.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createQuoteNotifier } from './modules/notifications/quote-notifier.js';
 import {
@@ -109,6 +110,7 @@ export function createApp({
   app.use(express.urlencoded({ extended: false, limit: BODY_LIMIT }));
 
   app.use('/api/health', createHealthRouter({ getDatabaseStatus }));
+  app.use('/api/gallery', createGalleryRouter({ storagePaths, cloudinary }));
   app.use('/api/catalog', createCatalogPublicRouter());
   app.use('/api/catalog', createReviewsPublicRouter({ rateLimitEnabled, rateLimitStoreFor }));
   app.use('/api/settings', createSettingsPublicRouter({ defaultWhatsappNumber: whatsappNumber }));

@@ -909,6 +909,15 @@ test('modera reseñas de productos', { timeout: TEST_TIMEOUT }, async () => {
   assert.equal(deleteResponse.status, 204);
 });
 
+test('expone la galería pública de trabajos', async () => {
+  const response = await fetch(`${server.baseUrl}/api/gallery`);
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.ok(Array.isArray(body.items));
+  assert.match(response.headers.get('cache-control') ?? '', /max-age=60/);
+});
+
 test('exporta CSV y anonimiza o elimina pedidos', { timeout: TEST_TIMEOUT }, async () => {
   const adminListResponse = await fetch(`${server.baseUrl}/api/admin/products?limit=1`, {
     headers: { Cookie: loginState.cookies },

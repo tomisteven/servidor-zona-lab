@@ -310,6 +310,12 @@ Requiere sesión y header `x-csrf-token`. Responde `204` y limpia las cookies.
 
 ## Reseñas
 
+## Galería
+
+### GET /api/gallery
+
+Devuelve las imágenes públicas subidas al sistema, ordenadas por fecha. Excluye el logo del sitio. Acepta `limit` (máximo 200, por defecto 120). Cada ítem incluye `id`, `url`, `alt`, `width`, `height` y `createdAt`.
+
 ### GET /api/catalog/products/:id/reviews
 
 Devuelve reseñas aprobadas y resumen (`count`, `average`).
