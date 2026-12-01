@@ -88,7 +88,7 @@ Oracle puede reclamar instancias Always Free con uso muy bajo durante 7 días; p
 
 ## Vercel
 
-El repositorio incluye `vercel.json` y `api/index.js`. Vercel ejecuta la app Express como función Node 24.
+El repositorio incluye `vercel.json` y un `server.js` en la raíz que exporta la app Express. Vercel la detecta como backend Express y la ejecuta como función Node 24.
 
 ### Requisitos
 
@@ -97,7 +97,7 @@ El repositorio incluye `vercel.json` y `api/index.js`. Vercel ejecuta la app Exp
    - Sin Blob store, los pedidos con archivos fallan con `QUOTE_STORAGE_NOT_CONFIGURED`.
 2. Configurar Cloudinary para las imágenes de productos.
 3. Configurar MongoDB Atlas y permitir la IP de Vercel (o `0.0.0.0/0` temporalmente).
-4. Node 24 (`vercel.json` fija `nodejs24.x`).
+4. Node 24 configurado en Vercel (Settings → General).
 
 ### Variables de entorno en Vercel
 
@@ -126,7 +126,7 @@ Opcional:
 LOG_LEVEL=info
 ```
 
-Redis no se usa en el handler de Vercel: el rate limit queda en memoria por instancia. No configures `PORT`; Vercel y `vercel.json` lo manejan.
+Redis no se usa en Vercel: el rate limit queda en memoria por instancia. No configures `PORT`.
 
 ### Límites en Vercel
 
@@ -137,16 +137,17 @@ Redis no se usa en el handler de Vercel: el rate limit queda en memoria por inst
 - Las imágenes de producto se sirven desde Cloudinary.
 - Los adjuntos privados de pedidos se guardan en Vercel Blob y se descargan por una ruta autenticada.
 - La biblioteca de medios del panel lee las imágenes desde la API de Cloudinary.
-- Redis es opcional; sin Redis, el rate limit es por instancia.
+- Redis no se usa en Vercel; sin Redis, el rate limit es por instancia.
 
 ### Despliegue
 
 1. Importar `servidor-zona-lab` en Vercel.
-2. Framework: **Other**. Build command: ninguno. Root: raíz del repo.
-3. Cargar las variables de entorno.
-4. Deploy.
-5. Verificar `https://TU-APP.vercel.app/api/health/ready`.
-6. En el frontend, apuntar `VITE_API_BASE_URL` a `https://TU-APP.vercel.app/api`.
+2. Framework Preset: **Express**. Root: raíz del repo. Build Command: vacío.
+3. Install Command: `npm ci --omit=dev`.
+4. Cargar las variables de entorno.
+5. Deploy.
+6. Verificar `https://TU-APP.vercel.app/api/health/ready`.
+7. En el frontend, apuntar `VITE_API_BASE_URL` a `https://TU-APP.vercel.app/api`.
 
 ### Limitaciones
 

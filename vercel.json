@@ -1,16 +1,9 @@
 {
-  "version": 2,
   "installCommand": "npm ci --omit=dev",
   "functions": {
-    "api/*.js": {
+    "server.js": {
       "maxDuration": 30,
       "includeFiles": "node_modules/@img/**"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/uploads/(.*)",
-      "destination": "/api/files/$1"
-    }
-  ]
+  }
 }
