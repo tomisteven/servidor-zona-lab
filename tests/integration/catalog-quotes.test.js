@@ -340,6 +340,7 @@ test(
         heroTitle: 'DISEÑÁ TU PRÓXIMA LÍNEA.',
         heroSubtitle: 'Producción propia para tu marca o institución.',
         heroImageUrl: '',
+        logoUrl: '',
       }),
     });
     const settingsBody = await settingsResponse.json();

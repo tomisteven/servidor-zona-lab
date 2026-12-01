@@ -138,6 +138,7 @@ Devuelve la configuración editable del sitio, usando los valores por defecto cu
     "heroTitle": "CREÁ TU PROPIA LÍNEA DE BOLSOS.",
     "heroSubtitle": "Personalizá bolsos, mochilas y accesorios...",
     "heroImageUrl": "",
+    "logoUrl": "",
     "updatedAt": null
   }
 }
@@ -521,6 +522,7 @@ Descarga un archivo privado. `kind` es `logo` o `reference`. Responde con `Conte
   "heroTitle": "Título",
   "heroSubtitle": "Subtítulo",
   "heroImageUrl": "/uploads/media/archivo.webp",
+  "logoUrl": "/uploads/media/logo.webp",
   "emailNotificationsEnabled": true,
   "notificationEmail": "pedidos@example.com",
   "smtpHost": "smtp.gmail.com",

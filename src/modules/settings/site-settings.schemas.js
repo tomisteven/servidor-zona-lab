@@ -15,7 +15,7 @@ const whatsappNumberSchema = z
     'El WhatsApp debe tener entre 10 y 15 dígitos.',
   );
 
-const heroImageUrlSchema = z
+const mediaImageUrlSchema = z
   .string()
   .trim()
   .max(500)
@@ -39,7 +39,8 @@ export const siteSettingsInputSchema = z
     whatsappNumber: whatsappNumberSchema,
     heroTitle: z.string().trim().min(1, 'El título es obligatorio.').max(120),
     heroSubtitle: z.string().trim().min(1, 'El subtítulo es obligatorio.').max(300),
-    heroImageUrl: heroImageUrlSchema,
+    heroImageUrl: mediaImageUrlSchema,
+    logoUrl: mediaImageUrlSchema,
     emailNotificationsEnabled: z.boolean().default(false),
     notificationEmail: notificationEmailSchema,
     smtpHost: optionalText(255),

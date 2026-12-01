@@ -14,7 +14,7 @@ const applyChanges = process.argv.includes('--apply');
 async function listReferencedMedia() {
   const [products, settings] = await Promise.all([
     Product.find({ deletedAt: null }).select('imageUrl images').lean(),
-    SiteSettings.find({ key: 'main' }).select('heroImageUrl').lean(),
+    SiteSettings.find({ key: 'main' }).select('heroImageUrl logoUrl').lean(),
   ]);
   const references = new Set();
 
@@ -33,6 +33,10 @@ async function listReferencedMedia() {
   for (const document of settings) {
     if (document.heroImageUrl) {
       references.add(document.heroImageUrl);
+    }
+
+    if (document.logoUrl) {
+      references.add(document.logoUrl);
     }
   }
 

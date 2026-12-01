@@ -13,6 +13,7 @@ function buildDefaultPublicSettings(defaultWhatsappNumber) {
     heroTitle: DEFAULT_HERO_TITLE,
     heroSubtitle: DEFAULT_HERO_SUBTITLE,
     heroImageUrl: '',
+    logoUrl: '',
     updatedAt: null,
   };
 }
@@ -36,6 +37,7 @@ function toPublicSettingsDto(settings) {
     heroTitle: settings.heroTitle,
     heroSubtitle: settings.heroSubtitle,
     heroImageUrl: settings.heroImageUrl ?? '',
+    logoUrl: settings.logoUrl ?? '',
     updatedAt: settings.updatedAt ?? null,
   };
 }
