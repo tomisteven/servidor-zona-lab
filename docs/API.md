@@ -314,7 +314,28 @@ Requiere sesión y header `x-csrf-token`. Responde `204` y limpia las cookies.
 
 ### GET /api/gallery
 
-Devuelve las imágenes públicas subidas al sistema, ordenadas por fecha. Excluye el logo del sitio. Acepta `limit` (máximo 200, por defecto 120). Cada ítem incluye `id`, `url`, `alt`, `width`, `height` y `createdAt`.
+Devuelve las imágenes públicas subidas al sistema, ordenadas por fecha. Excluye el logo del sitio. Acepta `limit` (máximo 200, por defecto 120). Cada ítem incluye `id`, `url`, `alt`, `caption`, `width`, `height` y `createdAt`.
+
+### GET /api/admin/gallery
+
+Devuelve todas las imágenes de la galería, incluidas las ocultas, con `fileName`, `alt`, `caption`, `hidden` y `order`.
+
+### PUT /api/admin/gallery
+
+Guarda el orden, los textos y la visibilidad.
+
+```json
+{
+  "items": [
+    {
+      "fileName": "seed-bolso-deportivo-club-01.jpg",
+      "alt": "Bolso Deportivo Club personalizado",
+      "caption": "Bolso para club de pádel",
+      "hidden": false
+    }
+  ]
+}
+```
 
 ### GET /api/catalog/products/:id/reviews
 

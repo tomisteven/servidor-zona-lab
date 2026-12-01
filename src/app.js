@@ -11,7 +11,7 @@ import { createCatalogAdminRouter } from './modules/catalog/catalog-admin.routes
 import { createCatalogPublicRouter } from './modules/catalog/catalog.routes.js';
 import { createContactRouter } from './modules/contact/contact.routes.js';
 import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js';
-import { createGalleryRouter } from './modules/gallery/gallery.routes.js';
+import { createGalleryAdminRouter, createGalleryRouter } from './modules/gallery/gallery.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createQuoteNotifier } from './modules/notifications/quote-notifier.js';
 import {
@@ -136,6 +136,12 @@ export function createApp({
   app.use('/api/admin', createAuditMiddleware({ logger }));
   app.use('/api/admin/audit', auth.requireAdmin, createAuditRouter());
   app.use('/api/admin/dashboard', auth.requireAdmin, createDashboardRouter());
+  app.use(
+    '/api/admin/gallery',
+    auth.requireAdmin,
+    auth.requireCsrf,
+    createGalleryAdminRouter({ storagePaths, cloudinary }),
+  );
   app.use(
     '/api/admin/auth',
     createAdminAuthRouter({ adminAuth: auth, rateLimitEnabled, rateLimitStoreFor }),

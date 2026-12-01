@@ -918,6 +918,94 @@ test('expone la galería pública de trabajos', async () => {
   assert.match(response.headers.get('cache-control') ?? '', /max-age=60/);
 });
 
+test('permite editar, ocultar y ordenar la galería desde el panel', async () => {
+  const source = await sharp({
+    create: {
+      width: 640,
+      height: 480,
+      channels: 3,
+      background: { r: 18, g: 60, b: 120 },
+    },
+  })
+    .png()
+    .toBuffer();
+  const form = new FormData();
+
+  form.set('file', new Blob([source], { type: 'image/png' }), 'galeria.png');
+
+  const uploadResponse = await fetch(`${server.baseUrl}/api/admin/uploads/media`, {
+    method: 'POST',
+    headers: adminHeaders(),
+    body: form,
+  });
+  const uploadBody = await uploadResponse.json();
+  const fileName = uploadBody.file.url.split('/').pop();
+
+  assert.equal(uploadResponse.status, 201);
+
+  const adminResponse = await fetch(`${server.baseUrl}/api/admin/gallery`, {
+    headers: { Cookie: loginState.cookies },
+  });
+  const adminBody = await adminResponse.json();
+  const target = adminBody.items.find((item) => item.fileName === fileName);
+
+  assert.equal(adminResponse.status, 200);
+  assert.ok(target);
+
+  const hiddenItems = adminBody.items.map((item) => ({
+    fileName: item.fileName,
+    alt: item.fileName === fileName ? 'Trabajo destacado de prueba' : item.alt,
+    caption: item.fileName === fileName ? 'Bolso para club de pádel' : item.caption,
+    hidden: item.fileName === fileName,
+  }));
+  const saveResponse = await fetch(`${server.baseUrl}/api/admin/gallery`, {
+    method: 'PUT',
+    headers: {
+      ...adminHeaders(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ items: hiddenItems }),
+  });
+
+  assert.equal(saveResponse.status, 200);
+
+  const publicResponse = await fetch(`${server.baseUrl}/api/gallery?limit=200`);
+  const publicBody = await publicResponse.json();
+
+  assert.equal(
+    publicBody.items.some((item) => item.id === fileName),
+    false,
+  );
+
+  const savedResponse = await fetch(`${server.baseUrl}/api/admin/gallery`, {
+    headers: { Cookie: loginState.cookies },
+  });
+  const savedBody = await savedResponse.json();
+  const savedTarget = savedBody.items.find((item) => item.fileName === fileName);
+
+  assert.equal(savedTarget.hidden, true);
+  assert.equal(savedTarget.alt, 'Trabajo destacado de prueba');
+  assert.equal(savedTarget.caption, 'Bolso para club de pádel');
+
+  const restoreResponse = await fetch(`${server.baseUrl}/api/admin/gallery`, {
+    method: 'PUT',
+    headers: {
+      ...adminHeaders(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      items: savedBody.items.map((item) => ({
+        fileName: item.fileName,
+        alt: item.alt,
+        caption: item.caption,
+        hidden: false,
+      })),
+    }),
+  });
+
+  assert.equal(restoreResponse.status, 200);
+});
+
 test('exporta CSV y anonimiza o elimina pedidos', { timeout: TEST_TIMEOUT }, async () => {
   const adminListResponse = await fetch(`${server.baseUrl}/api/admin/products?limit=1`, {
     headers: { Cookie: loginState.cookies },
