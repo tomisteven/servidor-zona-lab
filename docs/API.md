@@ -551,9 +551,9 @@ Descarga un archivo privado. `kind` es `logo` o `reference`. Responde con `Conte
   "heroTitle": "Título",
   "heroSubtitle": "Subtítulo",
   "heroImageUrl": "/uploads/media/archivo.webp",
-  "heroVideoDesktopUrl": "https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4",
+  "heroVideoDesktopUrl": "https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-desktop.mp4",
   "heroVideoDesktopPublicId": "zona-lab/media/hero-desktop",
-  "heroVideoMobileUrl": "https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-mobile.mp4",
+  "heroVideoMobileUrl": "https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-mobile.mp4",
   "heroVideoMobilePublicId": "zona-lab/media/hero-mobile",
   "logoUrl": "/uploads/media/logo.webp",
   "emailNotificationsEnabled": true,
@@ -626,7 +626,7 @@ Devuelve una firma para subir un video de portada **directo a Cloudinary** desde
 }
 ```
 
-El cliente envía `file`, `api_key`, `timestamp`, `signature` y `folder` a `uploadUrl`. Luego guarda en `PUT /api/admin/settings` la URL de entrega (`https://res.cloudinary.com/.../video/upload/q_auto,f_mp4/...`) y el `public_id` que devuelve Cloudinary.
+El cliente envía `file`, `api_key`, `timestamp`, `signature` y `folder` a `uploadUrl`. Luego guarda en `PUT /api/admin/settings` la URL de entrega (`https://res.cloudinary.com/.../video/upload/q_auto:best,f_mp4/...`) y el `public_id` que devuelve Cloudinary.
 
 ### DELETE /api/admin/uploads/video?publicId=<id>
 

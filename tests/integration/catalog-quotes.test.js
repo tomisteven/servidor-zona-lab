@@ -341,10 +341,10 @@ test(
         heroSubtitle: 'Producción propia para tu marca o institución.',
         heroImageUrl: '',
         heroVideoDesktopUrl:
-          'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4',
+          'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-desktop.mp4',
         heroVideoDesktopPublicId: 'zona-lab/media/hero-desktop',
         heroVideoMobileUrl:
-          'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-mobile.mp4',
+          'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-mobile.mp4',
         heroVideoMobilePublicId: 'zona-lab/media/hero-mobile',
         logoUrl: '',
       }),
@@ -362,7 +362,7 @@ test(
     assert.equal(publicSettingsBody.settings.heroTitle, 'DISEÑÁ TU PRÓXIMA LÍNEA.');
     assert.equal(
       publicSettingsBody.settings.heroVideoDesktopUrl,
-      'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4',
+      'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-desktop.mp4',
     );
     assert.equal(publicSettingsBody.settings.heroVideoDesktopPublicId, undefined);
 
