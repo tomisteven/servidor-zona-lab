@@ -100,6 +100,62 @@ test('sube, registra y elimina una imagen en Cloudinary', async () => {
   }
 });
 
+test('firma una subida directa de video y elimina el recurso', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), body: options.body });
+
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { result: 'ok' };
+      },
+      async text() {
+        return '';
+      },
+    };
+  };
+
+  try {
+    const cloudinary = createCloudinaryService({
+      enabled: true,
+      cloudName: 'demo',
+      apiKey: 'key',
+      apiSecret: 'secret',
+      folder: 'zona-lab/media',
+      manifestPath: path.join(tmpdir(), 'no-usado-video.json'),
+    });
+    const upload = cloudinary.createUploadSignature({ resourceType: 'video' });
+
+    assert.equal(upload.uploadUrl, 'https://api.cloudinary.com/v1_1/demo/video/upload');
+    assert.equal(upload.cloudName, 'demo');
+    assert.equal(upload.apiKey, 'key');
+    assert.equal(upload.folder, 'zona-lab/media');
+    assert.equal(
+      upload.signature,
+      signCloudinaryParams({ folder: 'zona-lab/media', timestamp: upload.timestamp }, 'secret'),
+    );
+    assert.equal(cloudinary.ownsPublicId('zona-lab/media/hero'), true);
+    assert.equal(cloudinary.ownsPublicId('otra-carpeta/hero'), false);
+
+    assert.equal(
+      await cloudinary.destroyResource({
+        publicId: 'zona-lab/media/hero',
+        resourceType: 'video',
+      }),
+      true,
+    );
+    assert.match(calls[0].url, /\/demo\/video\/destroy$/);
+    assert.equal(calls[0].body.get('public_id'), 'zona-lab/media/hero');
+    assert.equal(await cloudinary.destroyResource({ publicId: 'ajeno/hero' }), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('detecta credenciales de Cloudinary inválidas', async () => {
   const originalFetch = globalThis.fetch;
 

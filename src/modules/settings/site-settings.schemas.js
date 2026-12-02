@@ -25,6 +25,30 @@ const mediaImageUrlSchema = z
   )
   .default('');
 
+const cloudinaryVideoUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (value) =>
+      value === '' ||
+      /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/video\/upload\/[A-Za-z0-9_.,:/-]+$/.test(
+        value,
+      ),
+    'El video debe provenir de una carga válida en Cloudinary.',
+  )
+  .default('');
+
+const cloudinaryPublicIdSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (value) => value === '' || /^[A-Za-z0-9][A-Za-z0-9/_-]*$/.test(value),
+    'El identificador del video no es válido.',
+  )
+  .default('');
+
 const notificationEmailSchema = z
   .union([
     z.literal(''),
@@ -40,6 +64,10 @@ export const siteSettingsInputSchema = z
     heroTitle: z.string().trim().min(1, 'El título es obligatorio.').max(120),
     heroSubtitle: z.string().trim().min(1, 'El subtítulo es obligatorio.').max(300),
     heroImageUrl: mediaImageUrlSchema,
+    heroVideoDesktopUrl: cloudinaryVideoUrlSchema,
+    heroVideoDesktopPublicId: cloudinaryPublicIdSchema,
+    heroVideoMobileUrl: cloudinaryVideoUrlSchema,
+    heroVideoMobilePublicId: cloudinaryPublicIdSchema,
     logoUrl: mediaImageUrlSchema,
     emailNotificationsEnabled: z.boolean().default(false),
     notificationEmail: notificationEmailSchema,

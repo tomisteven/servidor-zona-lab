@@ -100,7 +100,7 @@ Request
 
 ### SiteSettings
 
-Documento único con `key: 'main'`: WhatsApp, portada, título, subtítulo y configuración SMTP. La contraseña de aplicación se guarda cifrada. Si no existe, se devuelven valores por defecto sin crear el documento.
+Documento único con `key: 'main'`: WhatsApp, portada (imagen y videos de escritorio/mobile), título, subtítulo y configuración SMTP. Los videos se suben directo a Cloudinary y se guardan como URL de entrega más `public_id`. La contraseña de aplicación se guarda cifrada. Si no existe, se devuelven valores por defecto sin crear el documento.
 
 ### Review
 

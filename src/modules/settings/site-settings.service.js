@@ -13,6 +13,8 @@ function buildDefaultPublicSettings(defaultWhatsappNumber) {
     heroTitle: DEFAULT_HERO_TITLE,
     heroSubtitle: DEFAULT_HERO_SUBTITLE,
     heroImageUrl: '',
+    heroVideoDesktopUrl: '',
+    heroVideoMobileUrl: '',
     logoUrl: '',
     updatedAt: null,
   };
@@ -21,6 +23,8 @@ function buildDefaultPublicSettings(defaultWhatsappNumber) {
 function buildDefaultAdminSettings(defaultWhatsappNumber) {
   return {
     ...buildDefaultPublicSettings(defaultWhatsappNumber),
+    heroVideoDesktopPublicId: '',
+    heroVideoMobilePublicId: '',
     emailNotificationsEnabled: false,
     notificationEmail: '',
     smtpHost: '',
@@ -37,6 +41,8 @@ function toPublicSettingsDto(settings) {
     heroTitle: settings.heroTitle,
     heroSubtitle: settings.heroSubtitle,
     heroImageUrl: settings.heroImageUrl ?? '',
+    heroVideoDesktopUrl: settings.heroVideoDesktopUrl ?? '',
+    heroVideoMobileUrl: settings.heroVideoMobileUrl ?? '',
     logoUrl: settings.logoUrl ?? '',
     updatedAt: settings.updatedAt ?? null,
   };
@@ -45,6 +51,8 @@ function toPublicSettingsDto(settings) {
 function toAdminSettingsDto(settings) {
   return {
     ...toPublicSettingsDto(settings),
+    heroVideoDesktopPublicId: settings.heroVideoDesktopPublicId ?? '',
+    heroVideoMobilePublicId: settings.heroVideoMobilePublicId ?? '',
     emailNotificationsEnabled: Boolean(settings.emailNotificationsEnabled),
     notificationEmail: settings.notificationEmail ?? '',
     smtpHost: settings.smtpHost ?? '',

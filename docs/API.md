@@ -138,6 +138,8 @@ Devuelve la configuración editable del sitio, usando los valores por defecto cu
     "heroTitle": "CREÁ TU PROPIA LÍNEA DE BOLSOS.",
     "heroSubtitle": "Personalizá bolsos, mochilas y accesorios...",
     "heroImageUrl": "",
+    "heroVideoDesktopUrl": "",
+    "heroVideoMobileUrl": "",
     "logoUrl": "",
     "updatedAt": null
   }
@@ -549,6 +551,10 @@ Descarga un archivo privado. `kind` es `logo` o `reference`. Responde con `Conte
   "heroTitle": "Título",
   "heroSubtitle": "Subtítulo",
   "heroImageUrl": "/uploads/media/archivo.webp",
+  "heroVideoDesktopUrl": "https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4",
+  "heroVideoDesktopPublicId": "zona-lab/media/hero-desktop",
+  "heroVideoMobileUrl": "https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-mobile.mp4",
+  "heroVideoMobilePublicId": "zona-lab/media/hero-mobile",
   "logoUrl": "/uploads/media/logo.webp",
   "emailNotificationsEnabled": true,
   "notificationEmail": "pedidos@example.com",
@@ -602,6 +608,31 @@ Los originales se sirven con `?w=480`, `?w=960` o `?w=1600`. La variante se gene
 ### DELETE /api/admin/uploads/media/:file
 
 Elimina una imagen pública y sus variantes si ya no está referenciada por un producto (portada o galería) ni por la portada del sitio. Responde `204`. Códigos: `INVALID_MEDIA_FILE`, `FILE_NOT_FOUND`, `MEDIA_IN_USE` (409). Requiere `x-csrf-token`.
+
+### POST /api/admin/uploads/video-signature
+
+Devuelve una firma para subir un video de portada **directo a Cloudinary** desde el navegador. Requiere `x-csrf-token` y Cloudinary configurado; si no lo está responde `503` con `VIDEO_UPLOAD_NOT_CONFIGURED`.
+
+```json
+{
+  "upload": {
+    "cloudName": "demo",
+    "apiKey": "123456789",
+    "timestamp": 1764600000,
+    "signature": "firma-hmac",
+    "folder": "zona-lab/media",
+    "uploadUrl": "https://api.cloudinary.com/v1_1/demo/video/upload"
+  }
+}
+```
+
+El cliente envía `file`, `api_key`, `timestamp`, `signature` y `folder` a `uploadUrl`. Luego guarda en `PUT /api/admin/settings` la URL de entrega (`https://res.cloudinary.com/.../video/upload/q_auto,f_mp4/...`) y el `public_id` que devuelve Cloudinary.
+
+### DELETE /api/admin/uploads/video?publicId=<id>
+
+Elimina un video de Cloudinary si pertenece a la carpeta configurada en `CLOUDINARY_FOLDER`. Responde `204`. Códigos: `INVALID_VIDEO`, `VALIDATION_ERROR`. Requiere `x-csrf-token`.
+
+Los videos no pasan por Vercel: la subida es directa al CDN, por eso no cuentan contra el límite de payload de las funciones.
 
 La limpieza de archivos huérfanos puede ejecutarse con `npm run media:cleanup` (simulación) y `npm run media:cleanup -- --apply` (elimina).
 

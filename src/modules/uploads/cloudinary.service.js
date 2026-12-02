@@ -41,6 +41,7 @@ export function createCloudinaryService({
   if (!enabled) {
     return {
       enabled: false,
+      folder,
       async getEntry() {
         return null;
       },
@@ -48,6 +49,15 @@ export function createCloudinaryService({
         return null;
       },
       async destroyFile() {
+        return false;
+      },
+      async destroyResource() {
+        return false;
+      },
+      createUploadSignature() {
+        return null;
+      },
+      ownsPublicId() {
         return false;
       },
       async verifyCredentials() {
@@ -200,6 +210,60 @@ export function createCloudinaryService({
     return files[fileName] ?? null;
   }
 
+  function createUploadSignature({ resourceType = 'image', targetFolder = folder } = {}) {
+    const timestamp = toTimestamp();
+    const params = { folder: targetFolder, timestamp };
+
+    return {
+      cloudName,
+      apiKey,
+      timestamp,
+      folder: targetFolder,
+      signature: signCloudinaryParams(params, apiSecret),
+      uploadUrl: `${CLOUDINARY_UPLOAD_URL}/${encodeURIComponent(cloudName)}/${resourceType}/upload`,
+    };
+  }
+
+  function ownsPublicId(publicId) {
+    const value = String(publicId ?? '');
+
+    return value === folder || value.startsWith(`${folder}/`);
+  }
+
+  async function destroyResource({ publicId, resourceType = 'image' }) {
+    if (!ownsPublicId(publicId)) {
+      return false;
+    }
+
+    const timestamp = toTimestamp();
+    const params = {
+      invalidate: 'true',
+      public_id: publicId,
+      timestamp,
+    };
+    const form = new FormData();
+
+    form.set('api_key', apiKey);
+
+    for (const [key, value] of Object.entries(params)) {
+      form.set(key, String(value));
+    }
+
+    form.set('signature', signCloudinaryParams(params, apiSecret));
+
+    const response = await fetch(
+      `${CLOUDINARY_UPLOAD_URL}/${encodeURIComponent(cloudName)}/${resourceType}/destroy`,
+      { method: 'POST', body: form },
+    );
+
+    if (!response.ok && response.status !== 404) {
+      logger?.warn?.({ status: response.status }, 'cloudinary_destroy_failed');
+      return false;
+    }
+
+    return true;
+  }
+
   async function verifyCredentials() {
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString('base64');
     const response = await fetch(
@@ -294,9 +358,13 @@ export function createCloudinaryService({
 
   return {
     enabled: true,
+    folder,
     getEntry,
     uploadFile,
     destroyFile,
+    destroyResource,
+    createUploadSignature,
+    ownsPublicId,
     verifyCredentials,
     syncManifest,
     ensureManifest,

@@ -115,6 +115,7 @@ openssl rand -base64 48
 
 - Las tres credenciales (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) se configuran juntas o no se configura ninguna.
 - Con Cloudinary activo, las imágenes se suben también a la nube y `/uploads/media/...` redirige a `res.cloudinary.com` con `q_auto,f_auto` y ancho responsive.
+- El video de portada (escritorio y mobile) se sube **directo desde el navegador a Cloudinary** con una firma generada por el backend. No pasa por Vercel, así que no cuenta contra el límite de payload de las funciones. Requiere las tres credenciales de Cloudinary; sin ellas el panel responde `VIDEO_UPLOAD_NOT_CONFIGURED`.
 - La copia local en `storage/media` se conserva como respaldo; si Cloudinary falla, se sirve la copia local.
 - Migrar imágenes existentes:
 

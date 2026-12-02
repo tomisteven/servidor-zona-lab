@@ -20,6 +20,15 @@ const mediaQuerySchema = z.object({
   search: z.string().trim().max(80).optional(),
 });
 
+const videoDeleteSchema = z.object({
+  publicId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .regex(/^[A-Za-z0-9][A-Za-z0-9/_-]*$/, 'El identificador del video no es válido.'),
+});
+
 export function createAdminUploadsRouter({ upload, storagePaths, cloudinary = null }) {
   const router = Router();
 
@@ -110,6 +119,37 @@ export function createAdminUploadsRouter({ upload, storagePaths, cloudinary = nu
       fileName: request.params.file,
       cloudinary,
     });
+
+    response.status(204).end();
+  });
+
+  router.post('/video-signature', async (_request, response) => {
+    const upload = cloudinary?.createUploadSignature?.({ resourceType: 'video' });
+
+    if (!upload) {
+      throw new AppError({
+        message:
+          'La subida de videos no está configurada. Configurá Cloudinary para subir el video de portada.',
+        statusCode: 503,
+        code: 'VIDEO_UPLOAD_NOT_CONFIGURED',
+      });
+    }
+
+    response.status(200).json({ upload });
+  });
+
+  router.delete('/video', async (request, response) => {
+    const { publicId } = validate(videoDeleteSchema, request.query);
+
+    if (!cloudinary?.enabled || !cloudinary.ownsPublicId(publicId)) {
+      throw new AppError({
+        message: 'El video indicado no pertenece a la biblioteca de Zona Lab.',
+        statusCode: 400,
+        code: 'INVALID_VIDEO',
+      });
+    }
+
+    await cloudinary.destroyResource({ publicId, resourceType: 'video' });
 
     response.status(204).end();
   });

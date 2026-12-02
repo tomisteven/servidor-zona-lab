@@ -340,6 +340,12 @@ test(
         heroTitle: 'DISEÑÁ TU PRÓXIMA LÍNEA.',
         heroSubtitle: 'Producción propia para tu marca o institución.',
         heroImageUrl: '',
+        heroVideoDesktopUrl:
+          'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4',
+        heroVideoDesktopPublicId: 'zona-lab/media/hero-desktop',
+        heroVideoMobileUrl:
+          'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-mobile.mp4',
+        heroVideoMobilePublicId: 'zona-lab/media/hero-mobile',
         logoUrl: '',
       }),
     });
@@ -347,12 +353,27 @@ test(
 
     assert.equal(settingsResponse.status, 200);
     assert.equal(settingsBody.settings.whatsappNumber, '5491144443333');
+    assert.equal(settingsBody.settings.heroVideoDesktopPublicId, 'zona-lab/media/hero-desktop');
 
     const publicSettingsResponse = await fetch(`${server.baseUrl}/api/settings/public`);
     const publicSettingsBody = await publicSettingsResponse.json();
 
     assert.equal(publicSettingsResponse.status, 200);
     assert.equal(publicSettingsBody.settings.heroTitle, 'DISEÑÁ TU PRÓXIMA LÍNEA.');
+    assert.equal(
+      publicSettingsBody.settings.heroVideoDesktopUrl,
+      'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4',
+    );
+    assert.equal(publicSettingsBody.settings.heroVideoDesktopPublicId, undefined);
+
+    const signatureResponse = await fetch(`${server.baseUrl}/api/admin/uploads/video-signature`, {
+      method: 'POST',
+      headers: adminHeaders(),
+    });
+    const signatureBody = await signatureResponse.json();
+
+    assert.equal(signatureResponse.status, 503);
+    assert.equal(signatureBody.error.code, 'VIDEO_UPLOAD_NOT_CONFIGURED');
   },
 );
 
