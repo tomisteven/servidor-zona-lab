@@ -7,6 +7,36 @@ export const DEFAULT_HERO_SUBTITLE =
   'Personalizá bolsos, mochilas y accesorios para tu marca, club o empresa. Diseño propio, producción por cantidad y atención directa.';
 export const DEFAULT_SMTP_PORT = 587;
 
+const CLOUDINARY_VIDEO_URL_PATTERN =
+  /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)([^/]+)\/(.+)$/;
+
+export function upgradeCloudinaryVideoQuality(url) {
+  const value = typeof url === 'string' ? url.trim() : '';
+
+  if (!value) {
+    return '';
+  }
+
+  const match = value.match(CLOUDINARY_VIDEO_URL_PATTERN);
+
+  if (!match) {
+    return value;
+  }
+
+  const [, prefix, transformations, rest] = match;
+  const parts = transformations.split(',');
+
+  if (!parts.includes('q_auto')) {
+    return value;
+  }
+
+  const upgraded = parts
+    .map((transformation) => (transformation === 'q_auto' ? 'q_auto:best' : transformation))
+    .join(',');
+
+  return `${prefix}${upgraded}/${rest}`;
+}
+
 function buildDefaultPublicSettings(defaultWhatsappNumber) {
   return {
     whatsappNumber: defaultWhatsappNumber,
@@ -41,8 +71,8 @@ function toPublicSettingsDto(settings) {
     heroTitle: settings.heroTitle,
     heroSubtitle: settings.heroSubtitle,
     heroImageUrl: settings.heroImageUrl ?? '',
-    heroVideoDesktopUrl: settings.heroVideoDesktopUrl ?? '',
-    heroVideoMobileUrl: settings.heroVideoMobileUrl ?? '',
+    heroVideoDesktopUrl: upgradeCloudinaryVideoQuality(settings.heroVideoDesktopUrl),
+    heroVideoMobileUrl: upgradeCloudinaryVideoQuality(settings.heroVideoMobileUrl),
     logoUrl: settings.logoUrl ?? '',
     updatedAt: settings.updatedAt ?? null,
   };

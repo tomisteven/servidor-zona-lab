@@ -628,6 +628,8 @@ Devuelve una firma para subir un video de portada **directo a Cloudinary** desde
 
 El cliente envía `file`, `api_key`, `timestamp`, `signature` y `folder` a `uploadUrl`. Luego guarda en `PUT /api/admin/settings` la URL de entrega (`https://res.cloudinary.com/.../video/upload/q_auto:best,f_mp4/...`) y el `public_id` que devuelve Cloudinary.
 
+Cloudinary no redimensiona el video: conserva la resolución del archivo original. `q_auto:best` mantiene la máxima calidad de compresión. Las URLs ya guardadas con `q_auto` se normalizan a `q_auto:best` al leer la configuración, así que los videos existentes también se sirven en calidad máxima.
+
 ### DELETE /api/admin/uploads/video?publicId=<id>
 
 Elimina un video de Cloudinary si pertenece a la carpeta configurada en `CLOUDINARY_FOLDER`. Responde `204`. Códigos: `INVALID_VIDEO`, `VALIDATION_ERROR`. Requiere `x-csrf-token`.

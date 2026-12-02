@@ -341,7 +341,7 @@ test(
         heroSubtitle: 'Producción propia para tu marca o institución.',
         heroImageUrl: '',
         heroVideoDesktopUrl:
-          'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-desktop.mp4',
+          'https://res.cloudinary.com/demo/video/upload/q_auto,f_mp4/zona-lab/media/hero-desktop.mp4',
         heroVideoDesktopPublicId: 'zona-lab/media/hero-desktop',
         heroVideoMobileUrl:
           'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-mobile.mp4',
@@ -353,6 +353,10 @@ test(
 
     assert.equal(settingsResponse.status, 200);
     assert.equal(settingsBody.settings.whatsappNumber, '5491144443333');
+    assert.equal(
+      settingsBody.settings.heroVideoDesktopUrl,
+      'https://res.cloudinary.com/demo/video/upload/q_auto:best,f_mp4/zona-lab/media/hero-desktop.mp4',
+    );
     assert.equal(settingsBody.settings.heroVideoDesktopPublicId, 'zona-lab/media/hero-desktop');
 
     const publicSettingsResponse = await fetch(`${server.baseUrl}/api/settings/public`);
